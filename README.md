@@ -6,6 +6,30 @@ Rep Theory is a personal fitness analytics project for hybrid athletes who train
 
 > **Demo notice:** All preloaded workouts are synthetic. They are not Elly's or any real person's training history. This is a local-first prototype, not a medical device, coaching service or production fitness platform.
 
+**[Launch Rep Theory →](https://ellysheppard9630.github.io/rep-theory/)** — no account or installation required.
+
+## Screenshots
+
+Screenshots from the deployed application using fictional demo workouts. They do not represent anyone's actual training history.
+
+### Training overview
+
+![Rep Theory dashboard with workout count, duration, running distance, logged lifting volume and training charts](docs/screenshots/overview.jpg)
+
+*See training activity across CrossFit, weightlifting and running, with interactive filters and discipline-specific metrics.*
+
+### Personal records
+
+![Rep Theory personal record cards for strength lifts, CrossFit benchmarks and running performance](docs/screenshots/records.jpg)
+
+*Compare recorded bests by discipline, movement and compatible score type.*
+
+### Dark mode
+
+![Rep Theory overview showing the midnight navy dark theme and colored training charts](docs/screenshots/dark-mode.jpg)
+
+*Switch between light and dark themes without losing your workout data or filter context.*
+
 ## Try it
 
 Open `index.html` in a modern browser, or serve this folder:
