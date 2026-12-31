@@ -1,5 +1,7 @@
 # rep.theory — Your training, decoded.
 
+[![Rep Theory CI](https://github.com/ellysheppard9630/rep-theory/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ellysheppard9630/rep-theory/actions/workflows/ci.yml)
+
 **Lift heavy. Run far. Nerd out.**
 
 Rep Theory is a personal fitness analytics project for hybrid athletes who train across CrossFit, weightlifting and running. Built as a portfolio project for Elly Sheppard, it explores how a unified training log and transparent analytics can make otherwise fragmented activity data easier to understand.
