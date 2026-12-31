@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Rep Theory — training intelligence for the hybrid athlete.">
+<meta name="theme-color" content="#eef2f6">
+<title>Rep Theory | Your training, decoded.</title>
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar">
+  <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">R<span>/</span>T</span><span>REP<span class="brand-period">.</span>THEORY<small>TRAINING INTELLIGENCE</small></span></a>
+  <nav aria-label="Main navigation">
+    <button class="nav active" data-page="overview"><span aria-hidden="true">▥</span> Overview</button>
+    <button class="nav" data-page="workouts"><span aria-hidden="true">≋</span> Training log</button>
+    <button class="nav" data-page="records"><span aria-hidden="true">✳</span> Personal records</button>
+    <button class="nav" data-page="insights"><span aria-hidden="true">↗</span> Insights</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="mini-brand"><strong>Lift heavy.<br>Run far.<br>Nerd out.</strong></div><button id="theme" class="nav theme"><span aria-hidden="true">◐</span> <span id="themeLabel">Dark mode</span></button><button class="nav" id="settings"><span aria-hidden="true">⚙</span> Data & settings</button><div class="credit">MADE BY ELLY SHEPPARD<br><a href="https://github.com/ellysheppard9630" target="_blank" rel="noopener">GitHub ↗</a></div></div>
+</aside>
+<main id="main" tabindex="-1">
+<header class="topbar"><div class="top-left"><span class="mobile-brand">REP.THEORY</span><span class="crumb" id="crumb">Training / Overview</span></div><div class="top-actions"><span class="demo-pill"><span></span> DEMO DATA</span><button class="primary" id="addWorkout"><span aria-hidden="true">+</span> Log workout</button></div></header>
+<section id="content" aria-live="polite"></section>
+<footer>REP THEORY © <span id="year"></span> · A personal project by Elly Sheppard <span>Training data stays in this browser.</span></footer>
+</main>
+<dialog id="workoutDialog" aria-labelledby="workoutTitle"><form id="workoutForm"><div class="dialog-head"><div><span class="eyebrow">THE TRAINING LOG</span><h2 id="workoutTitle">Log a workout</h2></div><button type="button" class="icon-button" data-close="workoutDialog" aria-label="Close">×</button></div><label>Discipline<select name="type" required><option>CrossFit</option><option>Weightlifting</option><option>Running</option></select></label><div class="form-grid"><label>Date<input type="date" name="date" required></label><label>Duration (min)<input type="number" name="duration" min="1" max="600" required></label></div><label>Workout / movement name<input name="name" required maxlength="80" placeholder="e.g. Back squat, tempo run, Fran"></label><div id="typeFields"></div><label>Perceived effort (1–10)<input name="effort" type="number" min="1" max="10" value="7" required></label><label>Notes (optional)<textarea name="notes" maxlength="600" rows="3" placeholder="How did it go?"></textarea></label><p class="form-note">Your entry is stored locally and is labeled as your own data.</p><div class="dialog-actions"><button type="button" class="secondary" data-close="workoutDialog">Cancel</button><button type="submit" class="primary">Save workout</button></div></form></dialog>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle"><div class="dialog-head"><h2 id="settingsTitle">Data & settings</h2><button type="button" class="icon-button" data-close="settingsDialog" aria-label="Close">×</button></div><p>Rep Theory stores workouts on this device. Demo entries are fictional and never represent Elly's personal fitness data.</p><div class="settings-actions"><button class="secondary" id="exportData">Export workouts (JSON)</button><label class="file-label">Import workouts (JSON)<input type="file" id="importData" accept=".json,application/json"></label><button class="secondary" id="removeDemo">Remove demo workouts</button><button class="secondary" id="restoreDemo">Restore demo workouts</button><button class="danger" id="clearAll">Delete all workouts</button></div><p class="form-note" id="settingsStatus" role="status"></p></dialog>
+<div id="toast" role="status" class="toast" hidden></div>
+<script src="src/model.js"></script><script src="src/app.js"></script>
+</body>
+</html>
