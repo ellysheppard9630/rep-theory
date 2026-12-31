@@ -30,6 +30,46 @@ function records(data){const best=new Map();function add(x,metric,value,unit,low
  for(const x of data){if(x.type==='Weightlifting')add(x,'Heaviest set',x.weight,'lb',false,String(x.reps)+' reps');if(x.type==='Running'){add(x,'Longest distance',x.distance,'mi');add(x,'Fastest pace',x.duration*60/x.distance,'/mi',true)}if(x.type==='CrossFit'){add(x,'Best time',seconds(x.score),'',true);add(x,'Most rounds',x.rounds,'rounds')}}
  return [...best.values()].sort((a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name))}
 function formatRecord(r){return r.metric==='Best time'?secondsString(r.value):r.metric==='Fastest pace'?secondsString(Math.round(r.value))+' /mi':Number(r.value.toFixed(2)).toLocaleString('en-US')+' '+r.unit}
-const api={TYPES,COLORS,day,offset,demo,validate,range,metrics,weeks,records,formatRecord,secondsString};
+// Local date arithmetic at noon avoids DST and UTC day shifts.
+function activityByDay(data,type='All',source='All'){
+ const grouped=new Map();
+ for(const x of data){
+  if(type!=='All'&&x.type!==type||source==='Demo'&&!x.demo||source==='Personal'&&x.demo)continue;
+  if(!grouped.has(x.date))grouped.set(x.date,[]);
+  grouped.get(x.date).push(x);
+ }
+ return grouped;
+}
+function dayActivity(grouped,date){
+ const sessions=grouped.get(date)||[];
+ return {date,sessions,minutes:sessions.reduce((sum,x)=>sum+x.duration,0),count:sessions.length,types:TYPES.filter(t=>sessions.some(x=>x.type===t))};
+}
+function shiftMonth(month,delta){
+ const d=parseDate(month+'-01');d.setMonth(d.getMonth()+delta);return day(d).slice(0,7);
+}
+function calendarMonth(grouped,month){
+ const start=parseDate(month+'-01'),next=parseDate(shiftMonth(month,1)+'-01');
+ const leading=(start.getDay()+6)%7,days=[];
+ for(let d=start;d<next;d=offset(d,1))days.push(dayActivity(grouped,day(d)));
+ return {month,leading,days,trailing:(7-(leading+days.length)%7)%7};
+}
+function heatLevel(minutes){return minutes<=0?0:minutes<30?1:minutes<60?2:minutes<90?3:4}
+function trainingHeatmap(grouped,now=new Date()){
+ const today=day(now),monday=offset(parseDate(today),-((parseDate(today).getDay()+6)%7));
+ const first=offset(monday,-77);
+ return Array.from({length:12},(_,w)=>Array.from({length:7},(_,i)=>{
+  const date=day(offset(first,w*7+i));if(date>today)return null;
+  const a=dayActivity(grouped,date);return {...a,level:heatLevel(a.minutes)};
+ }));
+}
+function trainingConsistency(grouped,now=new Date()){
+ const today=day(now),yesterday=day(offset(parseDate(today),-1));
+ const dates=[...grouped.keys()].filter(d=>d<=today&&grouped.get(d).length).sort();
+ let longest=0,run=0,prev=null;
+ for(const d of dates){run=prev&&day(offset(parseDate(prev),1))===d?run+1:1;longest=Math.max(longest,run);prev=d;}
+ const monday=day(offset(parseDate(today),-((parseDate(today).getDay()+6)%7)));
+ return {currentStreak:prev===today||prev===yesterday?run:0,longestStreak:longest,weekDays:dates.filter(d=>d>=monday).length};
+}
+const api={activityByDay,dayActivity,shiftMonth,calendarMonth,heatLevel,trainingHeatmap,trainingConsistency,TYPES,COLORS,day,offset,demo,validate,range,metrics,weeks,records,formatRecord,secondsString};
 if(typeof module!=='undefined')module.exports=api;else root.RT=api;
 })(typeof window!=='undefined'?window:globalThis);

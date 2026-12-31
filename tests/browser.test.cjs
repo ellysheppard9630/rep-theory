@@ -220,3 +220,74 @@ test('theme persists and mobile navigation retains distinct demo and personal en
     await page.getByRole('heading', { name: 'Training time trend' }).waitFor();
   }, true);
 });
+
+test('calendar filters, month navigation and heatmap drill-down share the selected date', { timeout: 30000 }, async () => {
+  const today = localDate(), yesterday = localDate(1);
+  await session([
+    fixture({ id: 'run-cal', name: 'Calendar run', type: 'Running', distance: 3 }),
+    fixture({ id: 'lift-cal', name: 'Calendar demo lift', type: 'Weightlifting', weight: 100, reps: 5, demo: true }),
+    fixture({ id: 'older-cal', name: 'Calendar previous run', type: 'Running', distance: 2, age: 1 })
+  ], async page => {
+    await nav(page, 'Calendar').click();
+    const detail = page.locator('.calendar-detail');
+    const month = page.locator('#calendar-month');
+    const todayCell = page.locator('[data-calendar-date="' + today + '"]');
+    const todayHeat = page.locator('[data-heat-date="' + today + '"]');
+    await todayCell.waitFor();
+    assert.match(await todayCell.getAttribute('aria-label'), /2 workouts, 60 minutes/);
+    assert.match(await todayHeat.getAttribute('class'), /heat-3/);
+    assert.match(await detail.innerText(), /Calendar demo lift/);
+    await page.getByLabel('Data source').selectOption('Personal');
+    assert.match(await todayCell.getAttribute('aria-label'), /1 workout, 30 minutes/);
+    assert.equal(await detail.getByText('Calendar demo lift', { exact: true }).count(), 0);
+    await page.getByRole('button', { name: 'Weightlifting', exact: true }).click();
+    assert.match(await todayHeat.getAttribute('aria-label'), /0 workouts, 0 minutes/);
+    await page.getByRole('button', { name: 'All training', exact: true }).click();
+    const currentMonth = await month.innerText();
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    assert.notEqual(await month.innerText(), currentMonth);
+    await page.getByRole('button', { name: 'Today', exact: true }).click();
+    assert.equal(await month.innerText(), currentMonth);
+    await page.locator('[data-heat-date="' + yesterday + '"]').click();
+    assert.equal(await page.locator('[data-calendar-date="' + yesterday + '"]').getAttribute('aria-pressed'), 'true');
+    await detail.getByText('Calendar previous run', { exact: true }).waitFor();
+  });
+});
+
+test('calendar logging, edit, delete and persistence refresh heatmap on mobile and dark mode', { timeout: 45000 }, async () => {
+  const date = localDate(1);
+  await session([], async page => {
+    await nav(page, 'Calendar').click();
+    await page.getByRole('button', { name: 'Dark mode' }).click();
+    assert.equal(await page.locator('body').evaluate(el => el.classList.contains('dark')), true);
+    await page.locator('[data-heat-date="' + date + '"]').click();
+    await page.getByRole('button', { name: 'Log on this date' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Log a workout' });
+    assert.equal(await dialog.getByLabel('Date', { exact: true }).inputValue(), date);
+    await dialog.getByLabel('Discipline').selectOption('Running');
+    await dialog.getByLabel('Duration (min)').fill('35');
+    await dialog.getByLabel('Workout / movement name').fill('Calendar QA run');
+    await dialog.getByLabel('Distance (miles)').fill('3');
+    await dialog.getByRole('button', { name: 'Save workout' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    const heat = page.locator('[data-heat-date="' + date + '"]');
+    const detail = page.locator('.calendar-detail');
+    await detail.getByText('Calendar QA run', { exact: true }).waitFor();
+    assert.match(await heat.getAttribute('class'), /heat-2/);
+    await page.getByRole('button', { name: 'Edit Calendar QA run' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit workout' });
+    await edit.getByLabel('Duration (min)').fill('65');
+    await edit.getByRole('button', { name: 'Save workout' }).click();
+    await edit.waitFor({ state: 'hidden' });
+    assert.match(await heat.getAttribute('class'), /heat-3/);
+    await page.reload();
+    await heat.click();
+    await detail.getByText('Calendar QA run', { exact: true }).waitFor();
+    assert.match(await heat.getAttribute('aria-label'), /1 workout, 65 minutes/);
+    assert.equal(await page.locator('body').evaluate(el => el.classList.contains('dark')), true);
+    page.once('dialog', d => d.accept());
+    await page.getByRole('button', { name: 'Delete Calendar QA run' }).click();
+    assert.match(await heat.getAttribute('aria-label'), /0 workouts, 0 minutes/);
+    assert.equal(await detail.getByText('Calendar QA run', { exact: true }).count(), 0);
+  }, true);
+});
